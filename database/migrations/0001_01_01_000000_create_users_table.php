@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('nis', 20)->nullable()->unique();
             $table->string('email')->unique();
-            $table->string('username', 15)->unique();
+            $table->string('username', 15)->nullable()->unique();
             $table->string('password');
             $table->enum('role', ['admin', 'user'])->default('user');
             $table->string('rombel')->nullable();

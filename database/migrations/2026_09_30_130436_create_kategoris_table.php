@@ -24,6 +24,6 @@ Schema::create('kategori', function (Blueprint $table) {
      */
     public function down(): void
     {
-        Schema::dropIfExists('kategoris');
+        Schema::dropIfExists('kategori');
     }
 };

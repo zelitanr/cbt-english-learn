@@ -10,8 +10,6 @@
     <link href="{{ asset('css/auth.css') }}" rel="stylesheet">
 </head>
 <body>
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
 
     <header class="brand">
         <span class="brand-icon"><i class="bi bi-book-half"></i></span>

@@ -8,6 +8,11 @@
 
 <form method="POST" action="{{ route('login') }}">
     @csrf
+    @if (session('status'))
+        <div style="background:#dcfce7;color:#166534;padding:9px 12px;border-radius:8px;font-size:11px;margin-bottom:14px;">
+            {{ session('status') }}
+        </div>
+    @endif
 
     <div class="form-group">
         <label for="email">Email</label>
@@ -33,7 +38,7 @@
 
     <div class="between">
         <label><input type="checkbox" name="remember"> Ingat saya</label>
-        <a href="#" style="font-size: 11px;">Lupa Password?</a>
+        <a href="{{ route('password.request') }}" style="font-size: 11px;">Lupa Password?</a>
     </div>
 
     <button type="submit" class="btn-primary">Sign In <i class="bi bi-arrow-right"></i></button>

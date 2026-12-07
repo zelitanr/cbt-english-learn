@@ -4,69 +4,132 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') - EnglishLearn</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('css/user.css') }}" rel="stylesheet">
 </head>
 <body>
-@php $u = auth()->user(); @endphp
 
-<header class="topbar">
-    <div class="topbar-inner">
-        <a href="{{ route('user.dashboard') }}" class="brand">
-            <span class="brand-icon"><i class="bi bi-book-half"></i></span>
-            EnglishLearn
-        </a>
+    <x-user-navbar />
 
-        <nav class="nav-pills">
-            <a href="{{ route('user.dashboard') }}" class="{{ request()->routeIs('user.dashboard') ? 'active' : '' }}">
-                <i class="bi bi-grid"></i> Dashboard
-            </a>
-            <a href="{{ route('user.materi.index') }}" class="{{ request()->routeIs('user.materi.*') ? 'active' : '' }}">
-                <i class="bi bi-journal-text"></i> Materi
-            </a>
-            {{-- ganti href ke route quiz di Phase 4 --}}
-            <a href="#" class="{{ request()->routeIs('user.quiz.*') ? 'active' : '' }}">
-                <i class="bi bi-file-earmark-text"></i> Quiz
-            </a>
-        </nav>
+    <!-- Banner Carousel -->
+    <section class="banner-section">
+        <div class="banner-carousel" id="bannerCarousel">
 
-        <div class="user-menu">
-            <button type="button" class="user-btn" id="userBtn">
-                @if ($u->foto_profil)
-                    <img src="{{ asset('storage/' . $u->foto_profil) }}" class="avatar" alt="">
-                @else
-                    <span class="avatar">{{ strtoupper(substr($u->name, 0, 1)) }}</span>
-                @endif
-                {{ \Illuminate\Support\Str::before($u->name, ' ') }}
-                <i class="bi bi-chevron-down" style="font-size:10px"></i>
+            <div class="banner-slide active">
+                <img src="{{ asset('images/banner-1-read-the-past.jpg') }}" alt="Read the Past, Write the Future">
+            </div>
+
+            <div class="banner-slide">
+                <img src="{{ asset('images/banner-2-benefits-of-literacy.jpg') }}" alt="Reflect on the Benefits of Literacy">
+            </div>
+
+            <div class="banner-slide">
+                <img src="{{ asset('images/banner-3-reading-writing.jpg') }}" alt="Reading and Writing Change Lives">
+            </div>
+
+            <button type="button" class="banner-arrow prev" id="bannerPrev" aria-label="Banner sebelumnya">
+                <i class="bi bi-chevron-left"></i>
             </button>
 
-            <div class="dropdown" id="userDropdown">
-                <a href="{{ route('password.edit') }}"><i class="bi bi-key"></i> Ubah Password</a>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
-                </form>
+            <button type="button" class="banner-arrow next" id="bannerNext" aria-label="Banner berikutnya">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+
+            <div class="banner-indicators">
+                <button type="button" class="banner-dot active" data-slide="0" aria-label="Banner 1"></button>
+                <button type="button" class="banner-dot" data-slide="1" aria-label="Banner 2"></button>
+                <button type="button" class="banner-dot" data-slide="2" aria-label="Banner 3"></button>
             </div>
+
         </div>
-    </div>
-</header>
+    </section>
 
-<main class="container">
-    @if (session('success'))
-        <div class="alert-success">{{ session('success') }}</div>
-    @endif
+    <main class="container">
+        @if (session('success'))
+            <div class="alert-success">{{ session('success') }}</div>
+        @endif
 
-    @yield('content')
-</main>
+        @if (session('error'))
+            <div class="alert-error">{{ session('error') }}</div>
+        @endif
 
-<script>
-    const btn = document.getElementById('userBtn');
-    const dd  = document.getElementById('userDropdown');
-    btn.addEventListener('click', e => { e.stopPropagation(); dd.classList.toggle('show'); });
-    document.addEventListener('click', () => dd.classList.remove('show'));
-</script>
+        @yield('content')
+    </main>
+
+    <script>
+        // Dropdown Navbar
+        const btn = document.getElementById('userBtn');
+        const dd = document.getElementById('userDropdown');
+
+        if (btn && dd) {
+            btn.addEventListener('click', e => {
+                e.stopPropagation();
+                dd.classList.toggle('show');
+            });
+
+            document.addEventListener('click', () => {
+                dd.classList.remove('show');
+            });
+        }
+
+        // Banner Carousel
+        const slides = document.querySelectorAll('.banner-slide');
+        const dots = document.querySelectorAll('.banner-dot');
+        const prevBtn = document.getElementById('bannerPrev');
+        const nextBtn = document.getElementById('bannerNext');
+
+        let currentSlide = 0;
+        let bannerInterval;
+
+        function showSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+
+            currentSlide = (index + slides.length) % slides.length;
+
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function startBannerInterval() {
+            clearInterval(bannerInterval);
+            bannerInterval = setInterval(nextSlide, 5000);
+        }
+
+        if (slides.length > 0) {
+            nextBtn.addEventListener('click', () => {
+                nextSlide();
+                startBannerInterval();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                prevSlide();
+                startBannerInterval();
+            });
+
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    showSlide(index);
+                    startBannerInterval();
+                });
+            });
+
+            startBannerInterval();
+        }
+    </script>
+
+    @stack('scripts')
 </body>
 </html>

@@ -26,6 +26,6 @@ Schema::create('materi', function (Blueprint $table) {
      */
     public function down(): void
     {
-        Schema::dropIfExists('materis');
+        Schema::dropIfExists('materi');
     }
 };
