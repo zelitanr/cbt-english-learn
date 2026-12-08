@@ -42,7 +42,7 @@
             @php $done = in_array($materi->id, $completedMateriIds, true); @endphp
             <div class="card materi-card {{ $done ? 'done' : '' }}">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span class="badge">{{ $materi->kategori?->nama_kategori ?? 'Umum' }}</span>
+                    <x-category-badge :name="$materi->kategori?->nama_kategori" />
                     @if ($done)
                         <span class="badge badge-success"><i class="bi bi-check-circle"></i> Selesai</span>
                     @endif

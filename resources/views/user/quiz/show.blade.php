@@ -11,6 +11,7 @@
         <strong style="color:var(--text);">{{ $quiz->judul }}</strong>
     </div>
 
+    <x-category-badge :name="$quiz->kategori?->nama_kategori" style="margin-bottom:10px;" />
     <h1 style="font-size:24px;margin:0 0 8px;">{{ $quiz->judul }}</h1>
     <p style="font-size:13px;color:var(--muted);margin:0;">
         {{ $quiz->deskripsi ?: 'Quiz ini menguji pemahaman Anda pada topik ' . ($quiz->kategori?->nama_kategori ?? 'Bahasa Inggris') . '.' }}

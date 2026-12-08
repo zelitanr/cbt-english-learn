@@ -32,7 +32,7 @@
                     <tr>
                         <td>{{ $loop->iteration + ($riwayats->currentPage() - 1) * $riwayats->perPage() }}</td>
                         <td><strong>{{ $item->quiz?->judul ?? '-' }}</strong></td>
-                        <td><span class="badge" style="margin:0;">{{ $item->quiz?->kategori?->nama_kategori ?? '-' }}</span></td>
+                        <td><x-category-badge :name="$item->quiz?->kategori?->nama_kategori" fallback="-" style="margin:0;" /></td>
                         <td><strong>{{ $item->nilai }} / 100</strong> <small style="color:var(--muted);">({{ $item->predikat() }})</small></td>
                         <td>
                             <span class="badge {{ $item->isLulus() ? 'badge-success' : 'badge-danger' }}" style="margin:0;">

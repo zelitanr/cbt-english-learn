@@ -48,7 +48,15 @@ class RekapNilaiController extends Controller
 
     public function export(Request $request)
     {
-        return Excel::download(new RekapNilaiExport($request), 'rekap_nilai.xlsx');
+        $semester = $request->query('semester');
+        $rombel = $request->query('rombel');
+        $quizId = $request->query('quiz_id');
+        $search = trim((string) $request->query('q', ''));
+
+        return Excel::download(
+            new RekapNilaiExport($semester, $rombel, $quizId, $search),
+            'rekap_nilai.xlsx'
+        );
     }
 
     private function filteredQuery($semester, $rombel, $quizId, $search)

@@ -21,7 +21,7 @@
 
         @foreach ($daftarSoal as $index => $soal)
             <div class="card question-card question-slide" data-index="{{ $index }}" style="{{ $index === 0 ? '' : 'display:none;' }}">
-                <span class="badge">{{ $quiz->kategori?->nama_kategori ?? 'Quiz' }}</span>
+                <x-category-badge :name="$quiz->kategori?->nama_kategori" fallback="Quiz" />
                 <p class="question-text">{{ $soal['pertanyaan'] }}</p>
 
                 <div class="options-list">

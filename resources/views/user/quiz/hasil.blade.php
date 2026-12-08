@@ -63,9 +63,12 @@
         @foreach ($reviewItems as $item)
             <div class="card review-card" data-status="{{ $item['is_correct'] ? 'correct' : 'wrong' }}">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                    <span class="badge" style="margin:0;">
-                        {{ str_pad((string) $item['nomor'], 2, '0', STR_PAD_LEFT) }} {{ strtoupper($quiz->kategori?->nama_kategori ?? 'QUIZ') }}
-                    </span>
+                    <x-category-badge
+                        :name="$quiz->kategori?->nama_kategori"
+                        fallback="QUIZ"
+                        :label="str_pad((string) $item['nomor'], 2, '0', STR_PAD_LEFT) . ' ' . strtoupper($quiz->kategori?->nama_kategori ?? 'QUIZ')"
+                        style="margin:0;"
+                    />
                     <span class="badge {{ $item['is_correct'] ? 'badge-success' : 'badge-danger' }}" style="margin:0;">
                         <i class="bi {{ $item['is_correct'] ? 'bi-check-circle' : 'bi-x-circle' }}"></i>
                         {{ $item['is_correct'] ? 'Benar' : 'Salah' }}

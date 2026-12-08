@@ -47,7 +47,7 @@
         @foreach ($quizzes as $quiz)
             <div class="card materi-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span class="badge">{{ $quiz->kategori?->nama_kategori ?? 'Umum' }}</span>
+                    <x-category-badge :name="$quiz->kategori?->nama_kategori" />
                     <span style="font-size:11px;color:var(--muted);text-transform:capitalize;">Semester {{ $quiz->semester }}</span>
                 </div>
                 <h3>{{ $quiz->judul }}</h3>

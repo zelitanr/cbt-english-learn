@@ -18,7 +18,7 @@
             <div>
                 <h1 style="margin:0 0 8px;">{{ $materi->judul }}</h1>
                 <div class="byline" style="margin:0;">
-                    <span class="badge" style="margin:0 8px 0 0;">{{ $materi->kategori?->nama_kategori ?? 'Umum' }}</span>
+                    <x-category-badge :name="$materi->kategori?->nama_kategori" style="margin:0 8px 0 0;" />
                     <span>Ditulis oleh {{ $materi->user?->name ?? 'Guru' }}</span>
                 </div>
             </div>

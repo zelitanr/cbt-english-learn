@@ -8,7 +8,7 @@
         <p class="text-muted mb-0">Pantau hasil pembelajaran dan nilai quiz siswa berdasarkan semester dan rombel.</p>
     </div>
     <a href="{{ route('admin.rekap.export', request()->query()) }}" class="btn btn-success">
-        <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+        <i class="bi bi-file-earmark-spreadsheet"></i> Export Excel
     </a>
 </div>
 
