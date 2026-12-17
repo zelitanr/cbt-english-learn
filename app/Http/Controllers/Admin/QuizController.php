@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Kategori;
 use App\Models\Quiz;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class QuizController extends Controller
 {
@@ -37,6 +38,13 @@ class QuizController extends Controller
         return view('admin.quiz.index', compact('quizzes', 'kategoris', 'search', 'kategoriId', 'semester'));
     }
 
+    public function show(Quiz $quiz)
+    {
+        $quiz->load(['kategori', 'user'])->loadCount('hasilQuizzes');
+
+        return view('admin.quiz.show', compact('quiz'));
+    }
+
     public function create()
     {
         $kategoris = Kategori::orderBy('nama_kategori')->get();
@@ -46,8 +54,7 @@ class QuizController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $this->validateQuiz($request);
-        $daftarSoal = $this->formatDaftarSoal($validated['soal']);
+        [$validated, $daftarSoal] = $this->validateAndFormatQuiz($request);
 
         Quiz::create([
             'user_id' => $request->user()->id,
@@ -76,8 +83,7 @@ class QuizController extends Controller
 
     public function update(Request $request, Quiz $quiz)
     {
-        $validated = $this->validateQuiz($request);
-        $daftarSoal = $this->formatDaftarSoal($validated['soal']);
+        [$validated, $daftarSoal] = $this->validateAndFormatQuiz($request);
 
         $quiz->update([
             'kategori_id' => $validated['kategori_id'],
@@ -104,9 +110,15 @@ class QuizController extends Controller
             ->with('success', 'Quiz berhasil dihapus.');
     }
 
-    private function validateQuiz(Request $request): array
+    /**
+     * Validasi metadata quiz dan format daftar soal untuk 3 jenis soal:
+     * pilihan_ganda, essay, dan matching.
+     *
+     * @return array{0: array<string, mixed>, 1: array<int, array<string, mixed>>}
+     */
+    private function validateAndFormatQuiz(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'judul' => ['required', 'string', 'max:255'],
             'kategori_id' => ['required', 'exists:kategori,id'],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
@@ -116,38 +128,97 @@ class QuizController extends Controller
             'maks_percobaan' => ['required', 'integer', 'min:0', 'max:20'],
             'tenggat' => ['nullable', 'date'],
             'soal' => ['required', 'array', 'min:1'],
-            'soal.*.pertanyaan' => ['required', 'string'],
-            'soal.*.pilihan' => ['required', 'array'],
-            'soal.*.pilihan.A' => ['required', 'string'],
-            'soal.*.pilihan.B' => ['required', 'string'],
-            'soal.*.pilihan.C' => ['required', 'string'],
-            'soal.*.pilihan.D' => ['required', 'string'],
-            'soal.*.kunci_jawaban' => 'required|in:A,B,C,D',
-            'soal.*.pembahasan' => ['nullable', 'string'],
         ], [
             'soal.required' => 'Minimal harus ada 1 soal pada quiz.',
             'soal.min' => 'Minimal harus ada 1 soal pada quiz.',
         ]);
-    }
 
-    private function formatDaftarSoal(array $soalInput): array
-    {
+        $errors = [];
         $formatted = [];
+        $allowedTypes = [Quiz::TIPE_PILIHAN_GANDA, Quiz::TIPE_ESSAY, Quiz::TIPE_MATCHING];
 
-        foreach ($soalInput as $item) {
-            $formatted[] = [
-                'pertanyaan' => trim((string) $item['pertanyaan']),
-                'pilihan' => [
-                    'A' => trim((string) $item['pilihan']['A']),
-                    'B' => trim((string) $item['pilihan']['B']),
-                    'C' => trim((string) $item['pilihan']['C']),
-                    'D' => trim((string) $item['pilihan']['D']),
-                ],
-                'kunci_jawaban' => (string) $item['kunci_jawaban'],
-                'pembahasan' => trim((string) ($item['pembahasan'] ?? '')),
-            ];
+        foreach (array_values($request->input('soal', [])) as $idx => $item) {
+            $nomor = $idx + 1;
+            $tipe = (string) ($item['tipe'] ?? Quiz::TIPE_PILIHAN_GANDA);
+            $pertanyaan = trim((string) ($item['pertanyaan'] ?? ''));
+            $pembahasan = trim((string) ($item['pembahasan'] ?? ''));
+
+            if (!in_array($tipe, $allowedTypes, true)) {
+                $errors["soal.{$idx}.tipe"] = "Soal #{$nomor}: Jenis soal tidak valid.";
+                continue;
+            }
+
+            if ($pertanyaan === '') {
+                $errors["soal.{$idx}.pertanyaan"] = "Soal #{$nomor}: Pertanyaan wajib diisi.";
+                continue;
+            }
+
+            if ($tipe === Quiz::TIPE_PILIHAN_GANDA) {
+                $pilihan = $item['pilihan'] ?? [];
+                $kunci = (string) ($item['kunci_jawaban'] ?? '');
+
+                foreach (['A', 'B', 'C', 'D'] as $opt) {
+                    if (trim((string) ($pilihan[$opt] ?? '')) === '') {
+                        $errors["soal.{$idx}.pilihan.{$opt}"] = "Soal #{$nomor}: Pilihan {$opt} wajib diisi.";
+                    }
+                }
+
+                if (!in_array($kunci, ['A', 'B', 'C', 'D'], true)) {
+                    $errors["soal.{$idx}.kunci_jawaban"] = "Soal #{$nomor}: Kunci jawaban harus dipilih (A/B/C/D).";
+                }
+
+                $formatted[] = [
+                    'tipe' => Quiz::TIPE_PILIHAN_GANDA,
+                    'pertanyaan' => $pertanyaan,
+                    'pilihan' => [
+                        'A' => trim((string) ($pilihan['A'] ?? '')),
+                        'B' => trim((string) ($pilihan['B'] ?? '')),
+                        'C' => trim((string) ($pilihan['C'] ?? '')),
+                        'D' => trim((string) ($pilihan['D'] ?? '')),
+                    ],
+                    'kunci_jawaban' => $kunci,
+                    'pembahasan' => $pembahasan,
+                ];
+            } elseif ($tipe === Quiz::TIPE_ESSAY) {
+                $formatted[] = [
+                    'tipe' => Quiz::TIPE_ESSAY,
+                    'pertanyaan' => $pertanyaan,
+                    'kata_kunci' => trim((string) ($item['kata_kunci'] ?? '')),
+                    'pembahasan' => $pembahasan,
+                ];
+            } else {
+                $rawPairs = $item['pasangan'] ?? [];
+                $pairs = [];
+
+                foreach ($rawPairs as $pair) {
+                    $kiri = trim((string) ($pair['kiri'] ?? ''));
+                    $kanan = trim((string) ($pair['kanan'] ?? ''));
+                    if ($kiri !== '' || $kanan !== '') {
+                        if ($kiri === '' || $kanan === '') {
+                            $errors["soal.{$idx}.pasangan"] = "Soal #{$nomor}: Setiap pasangan mencocokkan harus terisi sisi kiri dan kanan.";
+                        } else {
+                            $pairs[] = ['kiri' => $kiri, 'kanan' => $kanan];
+                        }
+                    }
+                }
+
+                if (count($pairs) < 2) {
+                    $errors["soal.{$idx}.pasangan"] = "Soal #{$nomor}: Soal mencocokkan minimal memiliki 2 pasangan.";
+                }
+
+                $formatted[] = [
+                    'tipe' => Quiz::TIPE_MATCHING,
+                    'pertanyaan' => $pertanyaan,
+                    'pasangan' => $pairs,
+                    'pembahasan' => $pembahasan,
+                ];
+            }
         }
 
-        return $formatted;
+        if (!empty($errors)) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return [$validated, $formatted];
     }
 }

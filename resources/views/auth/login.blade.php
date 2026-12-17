@@ -44,5 +44,5 @@
     <button type="submit" class="btn-primary">Sign In <i class="bi bi-arrow-right"></i></button>
 </form>
 
-<p class="auth-footer">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></p>
+<p class="auth-footer" style="color:var(--muted);">Akun siswa dibuat dan dikelola oleh Admin / Guru.</p>
 @endsection

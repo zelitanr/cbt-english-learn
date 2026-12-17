@@ -35,9 +35,13 @@
                         <td><x-category-badge :name="$item->quiz?->kategori?->nama_kategori" fallback="-" style="margin:0;" /></td>
                         <td><strong>{{ $item->nilai }} / 100</strong> <small style="color:var(--muted);">({{ $item->predikat() }})</small></td>
                         <td>
-                            <span class="badge {{ $item->isLulus() ? 'badge-success' : 'badge-danger' }}" style="margin:0;">
-                                {{ $item->isLulus() ? 'Lulus' : 'Belum Lulus' }}
-                            </span>
+                            @if ($item->isMenungguKoreksi())
+                                <span class="badge badge-warning" style="margin:0;">Menunggu Koreksi</span>
+                            @else
+                                <span class="badge {{ $item->isLulus() ? 'badge-success' : 'badge-danger' }}" style="margin:0;">
+                                    {{ $item->isLulus() ? 'Lulus' : 'Belum Lulus' }}
+                                </span>
+                            @endif
                         </td>
                         <td>{{ $item->waktu_pengerjaan }} Menit</td>
                         <td>{{ $item->created_at->translatedFormat('d M Y, H:i') }}</td>

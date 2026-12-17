@@ -15,6 +15,8 @@ class Materi extends Model
         'kategori_id',
         'judul',
         'konten',
+        'gambar',
+        'audio',
     ];
 
     public function user(): BelongsTo

@@ -39,8 +39,11 @@
     <div>
         <h1>Selamat datang, {{ $user->name }}!</h1>
         <div class="meta">
-            <span class="meta-pill"><i class="bi bi-mortarboard-fill"></i> {{ $user->rombel ?? '-' }}</span>
-            <span class="meta-pill"><i class="bi bi-person-badge-fill"></i> NIS: {{ $user->nis ?? '-' }}</span>
+            <span class="meta-pill"><i class="bi bi-mortarboard-fill"></i> {{ $user->siswa?->rombel?->nama_rombel ?? $user->rombel ?? '-' }}</span>
+            <span class="meta-pill"><i class="bi bi-person-badge-fill"></i> NIS: {{ $user->siswa?->nis ?? $user->nis ?? '-' }}</span>
+            @if ($user->siswa?->rayon)
+                <span class="meta-pill"><i class="bi bi-geo-alt-fill"></i> {{ $user->siswa->rayon->nama_rayon }}</span>
+            @endif
         </div>
     </div>
     <div class="date-chip">
@@ -84,9 +87,15 @@
         @if ($hasilTerakhir)
             <div class="stat-value">{{ $hasilTerakhir->nilai }} <small>/ 100</small></div>
             <div class="stat-sub">
-                <span class="{{ $hasilTerakhir->isLulus() ? 'sage-text' : 'text-warning-dark' }}">
-                    <i class="bi bi-patch-check-fill"></i> Predikat {{ $hasilTerakhir->predikat() }}
-                </span>
+                @if ($hasilTerakhir->isMenungguKoreksi())
+                    <span class="text-warning-dark">
+                        <i class="bi bi-hourglass-split"></i> Menunggu Koreksi Guru
+                    </span>
+                @else
+                    <span class="{{ $hasilTerakhir->isLulus() ? 'sage-text' : 'text-warning-dark' }}">
+                        <i class="bi bi-patch-check-fill"></i> Predikat {{ $hasilTerakhir->predikat() }}
+                    </span>
+                @endif
             </div>
         @else
             <div class="stat-value">- <small>/ 100</small></div>

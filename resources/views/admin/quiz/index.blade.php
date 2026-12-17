@@ -50,7 +50,7 @@
                     <th>Semester</th>
                     <th>Soal & Durasi</th>
                     <th>Pengerjaan</th>
-                    <th width="160">Aksi</th>
+                    <th width="210">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -67,6 +67,9 @@
                         <td><span class="badge text-bg-secondary">{{ $quiz->hasil_quizzes_count }}x</span></td>
                         <td>
                             <div class="d-flex gap-1">
+                                <a href="{{ route('admin.quiz.show', $quiz) }}" class="btn btn-sm btn-info text-white">
+                                    <i class="bi bi-eye"></i> Detail
+                                </a>
                                 <a href="{{ route('admin.quiz.edit', $quiz) }}" class="btn btn-sm btn-warning text-white">
                                     <i class="bi bi-pencil"></i> Edit
                                 </a>

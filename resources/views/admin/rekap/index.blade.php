@@ -2,22 +2,24 @@
 @section('title', 'Rekap Nilai Siswa')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div>
         <h3 class="fw-bold mb-1">Rekap Nilai Siswa</h3>
-        <p class="text-muted mb-0">Pantau hasil pembelajaran dan nilai quiz siswa berdasarkan semester dan rombel.</p>
+        <p class="text-muted mb-0">Klik tombol Detail di samping nama siswa untuk melihat seluruh nilai quiz milik siswa tersebut.</p>
     </div>
     <a href="{{ route('admin.rekap.export', request()->query()) }}" class="btn btn-success">
         <i class="bi bi-file-earmark-spreadsheet"></i> Export Excel
     </a>
 </div>
 
+{{-- Filter Rekap --}}
 <div class="card p-3 mb-4 shadow-sm">
     <form action="{{ route('admin.rekap.index') }}" method="GET" class="row g-2 align-items-end">
         <div class="col-md-3">
             <label class="form-label small fw-semibold mb-1">Cari Siswa / NIS</label>
             <input type="text" name="q" value="{{ $search }}" class="form-control" placeholder="Nama atau NIS...">
         </div>
+
         <div class="col-md-2">
             <label class="form-label small fw-semibold mb-1">Semester</label>
             <select name="semester" class="form-select">
@@ -26,31 +28,53 @@
                 <option value="genap" @selected($semester === 'genap')>Genap</option>
             </select>
         </div>
-        <div class="col-md-3">
-            <label class="form-label small fw-semibold mb-1">Rombel</label>
-            <select name="rombel" class="form-select">
-                <option value="">Semua Rombel</option>
-                @foreach ($daftarRombel as $r)
-                    <option value="{{ $r }}" @selected($rombel === $r)>{{ $r }}</option>
-                @endforeach
-            </select>
-        </div>
+
         <div class="col-md-2">
-            <label class="form-label small fw-semibold mb-1">Quiz</label>
-            <select name="quiz_id" class="form-select">
-                <option value="">Semua Quiz</option>
-                @foreach ($quizzes as $qz)
-                    <option value="{{ $qz->id }}" @selected((string) $quizId === (string) $qz->id)>{{ $qz->judul }}</option>
+            <label class="form-label small fw-semibold mb-1">Rombel</label>
+            <select name="rombel_id" class="form-select">
+                <option value="">Semua Rombel</option>
+                @foreach ($rombels as $r)
+                    <option value="{{ $r->id }}" @selected((string) $rombelId === (string) $r->id)>
+                        {{ $r->nama_rombel }}
+                    </option>
                 @endforeach
             </select>
         </div>
-        <div class="col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i> Filter</button>
-            <a href="{{ route('admin.rekap.index') }}" class="btn btn-outline-secondary">Reset</a>
+
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Rayon</label>
+            <input
+                type="text"
+                name="rayon"
+                value="{{ request('rayon') }}"
+                class="form-control"
+                placeholder="Cari Rayon..."
+            >
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Quiz</label>
+            <div class="d-flex gap-2">
+                <select name="quiz_id" class="form-select">
+                    <option value="">Semua Quiz</option>
+                    @foreach ($quizzes as $qz)
+                        <option value="{{ $qz->id }}" @selected((string) $quizId === (string) $qz->id)>
+                            {{ $qz->judul }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel"></i>
+                </button>
+
+                <a href="{{ route('admin.rekap.index') }}" class="btn btn-outline-secondary">Reset</a>
+            </div>
         </div>
     </form>
 </div>
 
+{{-- Statistik --}}
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <div class="card p-3 shadow-sm">
@@ -58,18 +82,21 @@
             <div class="fs-4 fw-bold">{{ $totalPengerjaan }}</div>
         </div>
     </div>
+
     <div class="col-sm-6 col-xl-3">
         <div class="card p-3 shadow-sm">
             <div class="text-muted small fw-semibold">Rata-rata Nilai</div>
             <div class="fs-4 fw-bold text-primary">{{ $rataRata }} / 100</div>
         </div>
     </div>
+
     <div class="col-sm-6 col-xl-3">
         <div class="card p-3 shadow-sm">
             <div class="text-muted small fw-semibold">Nilai Tertinggi</div>
             <div class="fs-4 fw-bold text-success">{{ $nilaiTertinggi }}</div>
         </div>
     </div>
+
     <div class="col-sm-6 col-xl-3">
         <div class="card p-3 shadow-sm">
             <div class="text-muted small fw-semibold">Lulus Ambang Batas</div>
@@ -78,6 +105,7 @@
     </div>
 </div>
 
+{{-- Tabel Rekap Siswa --}}
 <div class="card shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -87,41 +115,85 @@
                     <th>Nama Siswa</th>
                     <th>NIS</th>
                     <th>Rombel</th>
-                    <th>Quiz</th>
-                    <th>Semester</th>
-                    <th>Nilai</th>
-                    <th>Status</th>
-                    <th>Durasi</th>
-                    <th>Tanggal</th>
+                    <th>Rayon</th>
+                    <th>Jumlah Quiz</th>
+                    <th>Rata-rata Nilai</th>
+                    <th>Nilai Tertinggi</th>
+                    <th>Status Koreksi</th>
+                    <th width="120">Aksi</th>
                 </tr>
             </thead>
+
             <tbody>
-                @forelse ($rekaps as $rekap)
+                @forelse ($rekapSiswas as $student)
                     <tr>
-                        <td>{{ $loop->iteration + ($rekaps->currentPage() - 1) * $rekaps->perPage() }}</td>
-                        <td class="fw-semibold">{{ $rekap->user?->name ?? '-' }}</td>
-                        <td><code>{{ $rekap->user?->nis ?? '-' }}</code></td>
-                        <td><span class="badge text-bg-light border">{{ $rekap->user?->rombel ?? '-' }}</span></td>
                         <td>
-                            <div>{{ $rekap->quiz?->judul ?? '-' }}</div>
-                            <small class="text-muted">{{ $rekap->quiz?->kategori?->nama_kategori ?? '-' }}</small>
+                            {{ $loop->iteration + ($rekapSiswas->currentPage() - 1) * $rekapSiswas->perPage() }}
                         </td>
-                        <td class="text-capitalize">{{ $rekap->quiz?->semester ?? '-' }}</td>
-                        <td>
-                            <strong>{{ $rekap->nilai }}</strong>
-                            <small class="text-muted d-block">{{ $rekap->predikat() }}</small>
+
+                        <td class="fw-semibold">
+                            {{ $student->siswa?->nama_lengkap ?? $student->name }}
                         </td>
+
                         <td>
-                            <span class="badge {{ $rekap->isLulus() ? 'text-bg-success' : 'text-bg-danger' }}">
-                                {{ $rekap->isLulus() ? 'Lulus' : 'Belum Lulus' }}
+                            <code>{{ $student->siswa?->nis ?? $student->nis ?? '-' }}</code>
+                        </td>
+
+                        <td>
+                            <span class="badge text-bg-light border">
+                                {{ $student->siswa?->rombel?->nama_rombel ?? $student->rombel ?? '-' }}
                             </span>
                         </td>
-                        <td>{{ $rekap->waktu_pengerjaan }} Menit</td>
-                        <td class="small text-muted">{{ $rekap->created_at->format('d M Y, H:i') }}</td>
+
+                        <td>
+                            <span class="badge text-bg-info text-dark">
+                                {{ $student->siswa?->rayon ?? '-' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge text-bg-secondary">
+                                {{ $student->total_quiz }}x
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong class="text-primary">
+                                {{ (int) round((float) $student->rata_nilai) }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <strong class="text-success">
+                                {{ (int) $student->nilai_tertinggi }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            @if ($student->menunggu_koreksi_count > 0)
+                                <span class="badge text-bg-warning">
+                                    {{ $student->menunggu_koreksi_count }} Menunggu Koreksi
+                                </span>
+                            @else
+                                <span class="badge text-bg-success">Lengkap</span>
+                            @endif
+                        </td>
+
+                        <td>
+                            <a href="{{ route('admin.rekap.siswa', array_filter([
+                                'user' => $student->id,
+                                'semester' => $semester,
+                                'quiz_id' => $quizId
+                            ])) }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-eye"></i> Detail
+                            </a>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="10" class="text-center text-muted py-4">Belum ada data rekap nilai yang sesuai filter.</td>
+                        <td colspan="10" class="text-center text-muted py-4">
+                            Belum ada data rekap nilai yang sesuai filter.
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
@@ -129,5 +201,7 @@
     </div>
 </div>
 
-<div class="mt-3">{{ $rekaps->links('pagination::bootstrap-5') }}</div>
+<div class="mt-3">
+    {{ $rekapSiswas->links('pagination::bootstrap-5') }}
+</div>
 @endsection

@@ -5,10 +5,10 @@ namespace App\Exports;
 use App\Models\HasilQuiz;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -18,21 +18,23 @@ class RekapNilaiExport implements FromCollection, WithHeadings, WithMapping, Wit
     private $no = 0;
 
     private $semester;
-    private $rombel;
+    private $rombelId;
+    private $rayonId;
     private $quizId;
     private $search;
 
-    public function __construct($semester = null, $rombel = null, $quizId = null, $search = '')
+    public function __construct($semester = null, $rombelId = null, $rayonId = null, $quizId = null, $search = '')
     {
         $this->semester = $semester;
-        $this->rombel = $rombel;
+        $this->rombelId = $rombelId;
+        $this->rayonId = $rayonId;
         $this->quizId = $quizId;
         $this->search = $search;
     }
 
     public function collection(): Collection
     {
-        $query = HasilQuiz::with(['user', 'quiz.kategori'])
+        $query = HasilQuiz::with(['user.siswa.rombel', 'user.siswa.rayon', 'quiz.kategori'])
             ->whereHas('user', function ($q) {
                 $q->where('role', 'user');
             });
@@ -43,9 +45,15 @@ class RekapNilaiExport implements FromCollection, WithHeadings, WithMapping, Wit
             });
         }
 
-        if ($this->rombel) {
-            $query->whereHas('user', function ($q) {
-                $q->where('rombel', $this->rombel);
+        if ($this->rombelId) {
+            $query->whereHas('user.siswa', function ($q) {
+                $q->where('rombel_id', $this->rombelId);
+            });
+        }
+
+        if ($this->rayonId) {
+            $query->whereHas('user.siswa', function ($q) {
+                $q->where('rayon_id', $this->rayonId);
             });
         }
 
@@ -70,6 +78,7 @@ class RekapNilaiExport implements FromCollection, WithHeadings, WithMapping, Wit
             'Nama Siswa',
             'NIS',
             'Rombel',
+            'Rayon',
             'Judul Quiz',
             'Kategori',
             'Semester',
@@ -85,15 +94,16 @@ class RekapNilaiExport implements FromCollection, WithHeadings, WithMapping, Wit
     {
         return [
             ++$this->no,
-            $row->user->name ?? '-',
-            $row->user->nis ?? '-',
-            $row->user->rombel ?? '-',
-            $row->quiz->judul ?? '-',
-            $row->quiz->kategori->nama_kategori ?? '-',
-            ucfirst((string) ($row->quiz->semester ?? '-')),
+            $row->user?->siswa?->nama_lengkap ?? $row->user?->name ?? '-',
+            $row->user?->siswa?->nis ?? $row->user?->nis ?? '-',
+            $row->user?->siswa?->rombel?->nama_rombel ?? $row->user?->rombel ?? '-',
+            $row->user?->siswa?->rayon?->nama_rayon ?? '-',
+            $row->quiz?->judul ?? '-',
+            $row->quiz?->kategori?->nama_kategori ?? '-',
+            ucfirst((string) ($row->quiz?->semester ?? '-')),
             $row->nilai,
             $row->predikat(),
-            $row->isLulus() ? 'Lulus' : 'Belum Lulus',
+            $row->isMenungguKoreksi() ? 'Menunggu Koreksi' : ($row->isLulus() ? 'Lulus' : 'Belum Lulus'),
             $row->waktu_pengerjaan,
             $row->created_at?->format('Y-m-d H:i') ?? '-',
         ];
@@ -116,7 +126,7 @@ class RekapNilaiExport implements FromCollection, WithHeadings, WithMapping, Wit
                 ],
             ],
 
-            "A1:L{$totalRows}" => [
+            "A1:M{$totalRows}" => [
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => Border::BORDER_THIN,

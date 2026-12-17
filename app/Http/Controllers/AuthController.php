@@ -6,45 +6,12 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
     public function showLogin()
     {
         return view('auth.login');
-    }
-
-    public function showRegister()
-    {
-        return view('auth.register', [
-            'daftarRombel' => User::DAFTAR_ROMBEL
-        ]);
-    }
-
-    public function register(Request $request)
-    {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'nis' => 'required|digits:8|unique:users,nis',
-            'rombel' => ['required', Rule::in(User::DAFTAR_ROMBEL)],
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8|max:15',
-            'terms' => 'accepted',
-        ], [
-            'nis.digits' => 'NIS harus terdiri dari 8 digit.',
-            'terms.accepted' => 'Anda harus menyetujui syarat & ketentuan.',
-        ]);
-
-        unset($data['terms']);
-
-        $data['role'] = 'user';
-
-        $user = User::create($data);
-
-        Auth::login($user);
-
-        return redirect()->route('user.dashboard');
     }
 
     public function login(Request $request)

@@ -35,14 +35,25 @@
             </div>
 
             <div class="form-field mb-3">
-                <label for="rombel" class="form-label">Rombel</label>
-                <select id="rombel" name="rombel" class="form-select" required>
+                <label for="rombel_id" class="form-label">Rombel</label>
+                <select id="rombel_id" name="rombel_id" class="form-select" required>
                     <option value="">Pilih Rombel</option>
-                    @foreach ($daftarRombel as $r)
-                        <option value="{{ $r }}" @selected(old('rombel', $user->rombel) === $r)>{{ $r }}</option>
+                    @foreach ($rombels as $r)
+                        <option value="{{ $r->id }}" @selected((string) old('rombel_id', $user->siswa?->rombel_id) === (string) $r->id)>{{ $r->nama_rombel }}</option>
                     @endforeach
                 </select>
-                @error('rombel')<div class="error-text text-danger small mt-1">{{ $message }}</div>@enderror
+                @error('rombel_id')<div class="error-text text-danger small mt-1">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="form-field mb-3">
+                <label for="rayon_id" class="form-label">Rayon</label>
+                <select id="rayon_id" name="rayon_id" class="form-select">
+                    <option value="">Pilih Rayon (Opsional)</option>
+                    @foreach ($rayons as $ry)
+                        <option value="{{ $ry->id }}" @selected((string) old('rayon_id', $user->siswa?->rayon_id) === (string) $ry->id)>{{ $ry->nama_rayon }}</option>
+                    @endforeach
+                </select>
+                @error('rayon_id')<div class="error-text text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
         @endif
 

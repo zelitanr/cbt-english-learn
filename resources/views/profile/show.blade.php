@@ -45,7 +45,12 @@
         @if ($user->isUser())
             <div style="background:#f9fafb;border:1px solid #ece7e4;border-radius:10px;padding:12px 14px;">
                 <small style="display:block;font-size:11px;color:#6b7280;margin-bottom:4px;"><i class="bi bi-people"></i> Rombel</small>
-                <strong style="font-size:13px;">{{ $user->rombel ?? '-' }}</strong>
+                <strong style="font-size:13px;">{{ $user->siswa?->rombel?->nama_rombel ?? $user->rombel ?? '-' }}</strong>
+            </div>
+
+            <div style="background:#f9fafb;border:1px solid #ece7e4;border-radius:10px;padding:12px 14px;">
+                <small style="display:block;font-size:11px;color:#6b7280;margin-bottom:4px;"><i class="bi bi-geo-alt"></i> Rayon</small>
+                <strong style="font-size:13px;">{{ $user->siswa?->rayon?->nama_rayon ?? '-' }}</strong>
             </div>
         @endif
 

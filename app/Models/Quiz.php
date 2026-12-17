@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Quiz extends Model
 {
+    public const TIPE_PILIHAN_GANDA = 'pilihan_ganda';
+    public const TIPE_ESSAY = 'essay';
+    public const TIPE_MATCHING = 'matching';
+
     protected $table = 'quiz';
 
     protected $fillable = [
@@ -49,5 +53,16 @@ class Quiz extends Model
     public function hasilQuizzes(): HasMany
     {
         return $this->hasMany(HasilQuiz::class);
+    }
+
+    public function hasEssayQuestions(): bool
+    {
+        foreach ($this->daftar_soal ?? [] as $soal) {
+            if (($soal['tipe'] ?? self::TIPE_PILIHAN_GANDA) === self::TIPE_ESSAY) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

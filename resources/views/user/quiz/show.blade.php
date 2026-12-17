@@ -47,7 +47,11 @@
     </div>
 
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
-        @if ($canAttempt)
+        @if ($isExpired)
+            <button type="button" class="btn btn-primary" disabled>
+                <i class="bi bi-calendar-x"></i> Tenggat Berakhir
+            </button>
+        @elseif ($canAttempt)
             <a href="{{ route('user.quiz.kerjakan', $quiz) }}" class="btn btn-primary">
                 <i class="bi bi-play-circle"></i> Mulai Quiz
             </a>

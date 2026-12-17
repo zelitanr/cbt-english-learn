@@ -50,7 +50,15 @@
                     <tr>
                         <td>{{ $loop->iteration + ($materis->currentPage() - 1) * $materis->perPage() }}</td>
                         <td>
-                            <div class="fw-semibold">{{ $materi->judul }}</div>
+                            <div class="fw-semibold">
+                                {{ $materi->judul }}
+                                @if ($materi->gambar)
+                                    <span class="badge text-bg-light border ms-1" title="Memiliki gambar"><i class="bi bi-image"></i></span>
+                                @endif
+                                @if ($materi->audio)
+                                    <span class="badge text-bg-info text-dark ms-1" title="Memiliki audio"><i class="bi bi-volume-up"></i></span>
+                                @endif
+                            </div>
                             <small class="text-muted">{{ \Illuminate\Support\Str::limit(strip_tags($materi->konten), 70) }}</small>
                         </td>
                         <td><span class="badge text-bg-primary">{{ $materi->kategori?->nama_kategori ?? '-' }}</span></td>
